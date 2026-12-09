@@ -77,11 +77,10 @@ export const deliverEmailToTelegram = async (
 
   const telegram = new TelegramClient(env);
 
-  // 投递流程：先带"最小键盘"（仅刷新）发消息 → 拿到 sentMessageId → 建
-  // 完整键盘 → setReplyMarkup 升级。首发就挂刷新键是保底 —— 完整键盘要求
-  // tgMessageId 才能构造群聊 Mini App deep link，只能后补；如果后补那步
-  // failed，`.catch(() => {})` 会把错误吞掉，用户就永远看不到任何键盘。
-  // 有了这个初始刷新键，至少还能手动 refresh 触发重建。
+  // 投递流程：先带最小键盘发消息 → 拿到 sentMessageId → 写 mapping。
+  // 需要 LLM 分析时，等分析完成后由 editMessageWithAnalysis 一次性写入
+  // 正文和完整键盘，避免先 setReplyMarkup 再 editMessageText 的重复请求。
+  // 没有 LLM 分析时，保留这里的 setReplyMarkup 立即补全键盘。
   const initialKeyboard = buildInitialEmailKeyboard();
   const initialSend = await runAfterDeliveryClaim<TelegramSendResult>(
     options.beforeSend,
@@ -131,18 +130,37 @@ export const deliverEmailToTelegram = async (
     ).catch(() => {});
   }
 
-  const keyboard = await buildEmailKeyboard(
-    env,
-    emailMessageId,
-    account.id,
-    initialStarred,
-    accountCanArchive(account),
-    chatId,
-    sentMessageId,
-  );
-  await telegram
-    .setReplyMarkup(chatId, sentMessageId, keyboard)
-    .catch(() => {});
+  if (!willAnalyze) {
+    try {
+      const keyboard = await buildEmailKeyboard(
+        env,
+        emailMessageId,
+        account.id,
+        initialStarred,
+        accountCanArchive(account),
+        chatId,
+        sentMessageId,
+      );
+      await telegram.setReplyMarkup(chatId, sentMessageId, keyboard);
+    } catch (err) {
+      await reportErrorToObservability(
+        env,
+        "email.keyboard_update_failed",
+        err,
+        {
+          accountId: account.id,
+          emailMessageId,
+          tgChatId: chatId,
+          tgMessageId: sentMessageId,
+        },
+      ).catch((reportError) =>
+        console.error(
+          `Failed to report keyboard update error for email ${emailMessageId}`,
+          reportError,
+        ),
+      );
+    }
+  }
 
   if (initialStarred) {
     // 新消息投递完 + 初始就是 star → 同步置顶

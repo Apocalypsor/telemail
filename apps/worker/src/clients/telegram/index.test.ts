@@ -68,4 +68,33 @@ describe("Telegram follow-up operations", () => {
     );
     expect(attachment.get("message_thread_id")).toBe("7");
   });
+  it("treats unchanged message and keyboard edits as successful", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json(
+          {
+            ok: false,
+            error_code: 400,
+            description: "Bad Request: message is not modified",
+          },
+          { status: 400 },
+        ),
+      ),
+    );
+    const testEnv: TelegramClientEnv = {
+      TELEGRAM_BOT_TOKEN: "test-token",
+      TELEGRAM_RATE_LIMITER: env.TELEGRAM_RATE_LIMITER,
+    };
+    const client = new TelegramClient(testEnv);
+
+    await expect(
+      client.editRichMessage("42", 123, "<p>Same</p>", {
+        inline_keyboard: [],
+      }),
+    ).resolves.toBeUndefined();
+    await expect(
+      client.setReplyMarkup("43", 123, { inline_keyboard: [] }),
+    ).resolves.toBeUndefined();
+  });
 });

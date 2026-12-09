@@ -7,10 +7,6 @@ import {
   getMessageMapping,
   type MessageMapping,
 } from "@worker/db/message-map";
-import {
-  TelegramApiError,
-  TelegramApiErrorCode,
-} from "@worker/errors/telegram";
 import { accountCanArchive, getEmailProvider } from "@worker/providers";
 import type { MessageLocation, MessageState } from "@worker/providers/types";
 import type { Account, Env } from "@worker/types";
@@ -165,7 +161,7 @@ export const reconcileMessageState = async (
 
   // 顺便用最新代码重建键盘 —— 这是 refresh 的语义之一：让消息和当前
   // 配置/版本同步（比如新加的 ⏰ 按钮、归档标签刚刚配好可以解锁 📥 等）。
-  // setReplyMarkup 在键盘没变化时会返回 "message is not modified"，吞掉。
+  // TelegramClient 会把键盘未变化视为成功。
   try {
     const keyboard = await buildEmailKeyboard(
       env,
@@ -182,19 +178,12 @@ export const reconcileMessageState = async (
       keyboard,
     );
   } catch (err) {
-    if (
-      !(
-        err instanceof TelegramApiError &&
-        err.code === TelegramApiErrorCode.MessageNotModified
-      )
-    ) {
-      await reportErrorToObservability(
-        env,
-        "reconcile.refresh_keyboard_failed",
-        err,
-        { accountId: account.id, messageId: mapping.email_message_id },
-      );
-    }
+    await reportErrorToObservability(
+      env,
+      "reconcile.refresh_keyboard_failed",
+      err,
+      { accountId: account.id, messageId: mapping.email_message_id },
+    );
   }
 
   return { status: "inbox", starred: state.starred };
@@ -250,12 +239,6 @@ export const refreshEmailKeyboardAfterReminderChange = async (
       keyboard,
     );
   } catch (err) {
-    if (
-      err instanceof TelegramApiError &&
-      err.code === TelegramApiErrorCode.MessageNotModified
-    ) {
-      return;
-    }
     await reportErrorToObservability(
       env,
       "reminder.refresh_keyboard_failed",
@@ -467,12 +450,6 @@ const markTelegramMessageAsRemoved = async (
     );
     return true;
   } catch (err) {
-    if (
-      err instanceof TelegramApiError &&
-      err.code === TelegramApiErrorCode.MessageNotModified
-    ) {
-      return true;
-    }
     await reportRemovedFallbackFailure(env, mapping, err);
     return false;
   }

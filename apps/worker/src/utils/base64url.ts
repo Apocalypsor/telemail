@@ -37,7 +37,7 @@ export const base64urlToByteStream = (
       }
 
       const remaining = b64url.length - offset;
-      const take = remaining > chunkChars ? chunkChars : remaining;
+      const take = Math.min(remaining, chunkChars);
       const end = Math.min(offset + take, b64url.length);
       const chunk = b64url.slice(offset, end);
       offset = end;

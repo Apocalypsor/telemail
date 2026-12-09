@@ -101,7 +101,17 @@ export class TelegramClient {
       rich_message: { html },
     };
     if (replyMarkup) payload.reply_markup = replyMarkup;
-    await postTelegramJson(this.env, chatId, "editMessageText", payload);
+    try {
+      await postTelegramJson(this.env, chatId, "editMessageText", payload);
+    } catch (error) {
+      if (
+        error instanceof TelegramApiError &&
+        error.code === TelegramApiErrorCode.MessageNotModified
+      ) {
+        return;
+      }
+      throw error;
+    }
   }
 
   async sendWithAttachments(
@@ -180,11 +190,21 @@ export class TelegramClient {
     messageId: number,
     replyMarkup: unknown,
   ): Promise<void> {
-    await postTelegramJson(this.env, chatId, "editMessageReplyMarkup", {
-      chat_id: chatId,
-      message_id: messageId,
-      reply_markup: replyMarkup,
-    });
+    try {
+      await postTelegramJson(this.env, chatId, "editMessageReplyMarkup", {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: replyMarkup,
+      });
+    } catch (error) {
+      if (
+        error instanceof TelegramApiError &&
+        error.code === TelegramApiErrorCode.MessageNotModified
+      ) {
+        return;
+      }
+      throw error;
+    }
   }
 
   async deleteMessage(chatId: string, messageId: number): Promise<void> {
