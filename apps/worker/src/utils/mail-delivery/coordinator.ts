@@ -3,8 +3,7 @@ export type EmailDeliveryResult = "sent" | "skipped" | "not-claimed";
 export type EmailDeliveryOutcome = EmailDeliveryResult | "already-delivered";
 
 export type DeliveryClaimResult<T> =
-  | { claimed: false }
-  | { claimed: true; value: T };
+  { claimed: false } | { claimed: true; value: T };
 
 export interface EmailDeliveryOperations {
   isDelivered: () => Promise<boolean>;

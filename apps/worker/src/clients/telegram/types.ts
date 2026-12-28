@@ -15,10 +15,7 @@ export interface TelegramSendResult {
 export type TelegramApiResponse<T> = { result: T };
 
 export type DeleteMessageResult =
-  | "deleted"
-  | "not_found"
-  | "rate_limited"
-  | "unavailable";
+  "deleted" | "not_found" | "rate_limited" | "unavailable";
 
 export type PinResult = "ok" | "not_found" | "rate_limited";
 

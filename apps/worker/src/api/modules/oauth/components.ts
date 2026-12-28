@@ -128,12 +128,7 @@ export const OAuthErrorPage = ({
  *  避免 page 端 `react-jsx` 全局 JSX 冲突。 */
 type HtmlElement = string | Promise<string>;
 type HtmlChild =
-  | HtmlElement
-  | HtmlChild[]
-  | null
-  | undefined
-  | boolean
-  | number;
+  HtmlElement | HtmlChild[] | null | undefined | boolean | number;
 
 const h = Html.createElement as (
   name: string,

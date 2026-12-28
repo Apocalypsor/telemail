@@ -8,12 +8,7 @@ import { parseGmailSearchDate } from "@worker/utils/mail/search";
 import { escapeBackslashAndDoubleQuote } from "@worker/utils/string";
 
 export type OutlookSearchFolder =
-  | "Inbox"
-  | "JunkEmail"
-  | "DeletedItems"
-  | "SentItems"
-  | "Drafts"
-  | "archive";
+  "Inbox" | "JunkEmail" | "DeletedItems" | "SentItems" | "Drafts" | "archive";
 
 export const buildOutlookSearchQuery = (
   query: ParsedGmailSearchQuery,
