@@ -15,7 +15,7 @@ type ChatType = "private" | "group" | "supergroup" | "channel" | undefined;
 export const adminMenuKeyboard = async (
   env: Env,
   chatType: ChatType,
-  botUsername: string,
+  botUsername: string | undefined,
 ): Promise<InlineKeyboard> => {
   const failedCount = await countFailedEmails(env.DB);
   const base = getWorkerBaseUrl(env);

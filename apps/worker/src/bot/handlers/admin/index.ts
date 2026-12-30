@@ -16,7 +16,7 @@ import { registerFailedEmailCallbacks } from "./failed";
 export const registerAdminHandlers = (
   bot: Bot,
   env: Env,
-  botUsername: string,
+  botUsername: string | undefined,
   waitUntil: WaitUntil,
 ) => {
   // Secrets panel (admin only, hidden behind /start -> global management)
