@@ -55,9 +55,12 @@ export const authController = new Elysia({ name: "controller.auth" })
   })
 
   // Public bot info
-  .get("/api/public/bot-info", async ({ env }) => {
-    const botInfo = await getBotInfo(env);
-    return { botUsername: botInfo.username };
+  .get("/api/public/bot-info", async ({ env, status }) => {
+    const { username } = await getBotInfo(env);
+    if (!username) {
+      return status(503, { error: "Bot username unavailable" });
+    }
+    return { botUsername: username };
   })
 
   // TG Login callback

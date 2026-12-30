@@ -15,12 +15,12 @@ import { t } from "@worker/i18n";
 import type { Env, WaitUntil } from "@worker/types";
 import { reportErrorToObservability } from "@worker/utils/observability";
 import { Api, Bot } from "grammy";
-import type { UserFromGetMe } from "grammy/types";
+import type { BotFullInfo } from "grammy/types";
 
 /** 创建 grammY Bot 实例（仅用于 webhook 接收端） */
 export const createBot = (
   env: Env,
-  botInfo: UserFromGetMe,
+  botInfo: BotFullInfo,
   waitUntil: WaitUntil,
 ) => {
   const bot = new Bot(env.TELEGRAM_BOT_TOKEN, { botInfo });
@@ -64,9 +64,9 @@ export const createBot = (
  * 构建每次都重读 `telegram:bot_info` 这个 KV key。
  */
 export const getBotInfo = memoizeAsync(
-  async (env: Env): Promise<UserFromGetMe> => {
+  async (env: Env): Promise<BotFullInfo> => {
     const cached = await getCachedBotInfo(env.EMAIL_KV);
-    if (cached) return JSON.parse(cached) as UserFromGetMe;
+    if (cached) return JSON.parse(cached) as BotFullInfo;
 
     const api = new Api(env.TELEGRAM_BOT_TOKEN);
     const botInfo = await api.getMe();

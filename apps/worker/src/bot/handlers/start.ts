@@ -29,7 +29,7 @@ import { InlineKeyboard } from "grammy";
 export const registerStartHandlers = (
   bot: Bot,
   env: Env,
-  botUsername: string,
+  botUsername: string | undefined,
 ) => {
   // ─── /start: 主入口，自动注册用户（私聊由全局守卫保证） ──────────────────
   bot.command("start", async (ctx) => {
@@ -147,7 +147,7 @@ const mainMenuKeyboard = (
   admin: boolean,
   env: Env,
   chatType: "private" | "group" | "supergroup" | "channel" | undefined,
-  botUsername: string,
+  botUsername: string | undefined,
 ): InlineKeyboard => {
   const kb = new InlineKeyboard();
   const base = getWorkerBaseUrl(env);
